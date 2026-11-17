@@ -60,7 +60,7 @@ eSim-Tool-Manager/
 │
 ├── main.py
 ├── README.md
-└── requirements.txt
+└── requirement.txt
 ```
 
 ## Requirements
