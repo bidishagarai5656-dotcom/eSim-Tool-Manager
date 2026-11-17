@@ -1,0 +1,43 @@
+
+
+{
+    "tools": [
+        {
+            "name": "Git",
+            "executable": "git",
+            "version_args": ["--version"],
+            "category": "Development"
+        },
+        {
+            "name": "Python",
+            "executable": "python",
+            "version_args": ["--version"],
+            "category": "Development"
+        },
+        {
+            "name": "KiCad",
+            "executable": "kicad-cli",
+            "path": "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/kicad-cli.exe",
+            "version_args": ["version"],
+            "category": "Circuit Design",
+            "package_manager": "winget",
+            "package_id": "KiCad.KiCad"
+        },
+        {  
+            "name": "Ngspice",
+            "executable": "ngspice_con",
+            "path": "C:/Tools/Ngspice47/Spice64/bin/ngspice_con.exe",
+            "version_args": ["-v"],
+            "category": "Circuit Simulation"
+        },
+        {
+            "name": "GHDL",
+            "executable": "ghdl",
+            "path": "%LOCALAPPDATA%/Microsoft/WinGet/Packages/ghdl.ghdl.ucrt64.mcode_Microsoft.Winget.Source_8wekyb3d8bbwe/bin/ghdl.exe",
+            "version_args": ["--version"],
+            "category": "Digital Simulation",
+            "package_manager": "winget",
+            "package_id": "ghdl.ghdl.ucrt64.mcode"
+        }
+    ]
+}
