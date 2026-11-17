@@ -16,7 +16,7 @@ Managing these dependencies manually can be time-consuming, particularly when us
 
 The **eSim Automated Tool Manager** is a Python-based application designed to provide a centralized interface for managing external tools required by the eSim environment.
 
-The application automates supported installation and update operations, detects installed software, checks software versions and generates dependency verification reports.
+The application supports installation and update operations for configured tools, detects installed software, checks software versions and generates dependency verification reports.
 
 ## 2. Problem Statement
 
@@ -54,7 +54,7 @@ It supports the detection and version checking of:
 - Ngspice
 - GHDL
 
-Automated installation and updates are implemented through Windows Package Manager (WinGet) for KiCad and GHDL.
+Automated installation and update operations are implemented through Windows Package Manager (WinGet) for KiCad and GHDL.
 
 Other configured tools are detected using their executable paths or the system PATH.
 
@@ -76,37 +76,41 @@ The main components are:
 ### Architecture Diagram
 
 ```text
-                  USER
-                    |
-                    v
-          +--------------------+
-          |      main.py       |
-          |   CLI Interface    |
-          +--------------------+
-                    |
-          +---------+----------+
-          |         |          |
-          v         v          v
-    Tool Registry  Installer  Updater
-          |         |          |
-          v         v          v
-      tools.json   WinGet     WinGet
+                       USER
+                         |
+                         v
+               +--------------------+
+               |      main.py       |
+               |   CLI Interface    |
+               +--------------------+
+                         |
+          +--------------+----------------+
+          |              |                |
+          v              v                v
+    Tool Registry    Installer          Updater
+          |              |                |
+          v              v                v
+      tools.json       WinGet            WinGet
           |
           v
-    Version Checker
+    +-------------------+
+    |  Version Checker  |
+    +-------------------+
           |
           v
    Executable Detection
           |
           v
-    Version Retrieval
+     Version Retrieval
+          ^
           |
-          v
    Dependency Checker
           |
           v
      Status Report
 ```
+
+The main controller coordinates the modules. The dependency checker uses the tool registry and version checker to verify the configured tools.
 
 ## 6. Module Description
 
@@ -171,13 +175,17 @@ Installation verification helps distinguish between a completed package-manager 
 
 This module checks whether a newer version of a supported package is available.
 
-It uses WinGet to:
+Its operation follows these steps:
 
-1. Check for available upgrades.
-2. Identify tools that are already up to date.
-3. Request user confirmation before upgrading.
-4. Execute the upgrade command.
-5. Report the operation result.
+1. Checks whether WinGet is available.
+2. Checks whether WinGet recognises the installed package using its package identifier.
+3. Checks whether an upgrade is available.
+4. Reports when no update is available.
+5. Requests user confirmation before upgrading.
+6. Executes the upgrade command after confirmation.
+7. Reports the operation result.
+
+If WinGet cannot recognise a package, the application reports that automatic update checking is unavailable for that package instead of incorrectly reporting it as up to date.
 
 ### 6.6 dependency_checker.py – Dependency Verification Module
 
@@ -263,6 +271,42 @@ The overall workflow of the application is as follows:
         End
 ```
 
+### Update Workflow
+
+```text
+       Start
+         |
+         v
+   Select Update Tool
+         |
+         v
+   Check WinGet Availability
+         |
+         v
+  Verify Package Recognition
+         |
+         v
+  Check Available Upgrade
+         |
+         v
+   Upgrade Available?
+       /       \
+     Yes        No
+      |          |
+      v          v
+  Ask User    Report No
+ Confirmation  Update
+      |
+      v
+  Execute Upgrade
+      |
+      v
+  Display Result
+      |
+      v
+     End
+```
+
 ## 9. Error Handling
 
 The application incorporates basic error handling to improve reliability.
@@ -276,6 +320,7 @@ The following situations are handled:
 - Invalid user selections.
 - Installation cancellation.
 - Package-manager command failures.
+- Unrecognised packages during update checking.
 - Command execution timeouts.
 - Failed version verification.
 
@@ -285,24 +330,53 @@ These mechanisms help prevent common failures from terminating the application u
 
 The project uses Python's built-in `unittest` framework.
 
-Unit tests are implemented for the version checker and installer.
+Unit tests are implemented for the version checker, installer and updater.
 
-The current test cases include:
+The current test suite contains eight test cases:
 
-| Test Case | Expected Result |
+| Module | Test Case | Expected Result |
+|---|---|---|
+| Version Checker | `test_tool_not_found` | Tool reported as missing |
+| Version Checker | `test_version_detected` | Correct version detected |
+| Installer | `test_install_cancelled` | Installation stopped |
+| Installer | `test_install_success` | Installation operation verified |
+| Updater | `test_no_update_available` | No update reported |
+| Updater | `test_package_not_recognised` | Unrecognised package reported |
+| Updater | `test_update_available` | Available update detected |
+| Updater | `test_update_cancelled` | Upgrade stopped after cancellation |
+
+The unit tests use mocking to simulate external commands and user input. Therefore, these tests do not perform actual software installations or upgrades.
+
+### 10.1 Dependency Verification
+
+The dependency checker was manually executed to verify the configured tools on the development system.
+
+The following tools were detected:
+
+| Tool | Detected Version |
 |---|---|
-| Executable not found | Tool reported as missing |
-| Version successfully retrieved | Correct version returned |
-| Installation cancelled | Installation stopped |
-| Installation successful | Installation verified |
+| Git | 2.53.0 |
+| Python | 3.11.9 |
+| KiCad | 10.0.8 |
+| Ngspice | 47 |
+| GHDL | 6.0.0 |
 
-The tests use mocking to simulate external commands and user input without performing actual installations during unit testing.
+### 10.2 Update Verification
+
+The application's update-checking functionality was manually tested for KiCad and GHDL.
+
+- WinGet successfully recognised both packages.
+- No updates were available for either package during testing.
+
+### 10.3 Test Execution
 
 The complete test suite can be executed using:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+**Latest test result:** 8 tests executed, 8 passed, 0 failed.
 
 ## 11. Technologies Used
 
