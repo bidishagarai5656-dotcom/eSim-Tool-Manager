@@ -1,4 +1,3 @@
-
 # eSim Automated Tool Manager
 
 A Python-based command-line application developed for automating the installation, version checking, updating, and dependency management of external tools used in the eSim environment.
@@ -16,7 +15,7 @@ The eSim Automated Tool Manager provides a centralized interface to detect insta
 - **Automated Installation:** Installs supported tools using Windows Package Manager (WinGet).
 - **Update Management:** Checks for available updates and allows users to upgrade supported tools.
 - **Dependency Verification:** Generates a report showing the installation and version status of configured dependencies.
-- **Command-Line Interface:** Provides a simple interactive menu for managing tools.
+- **Command-Line Interface:** Provides an interactive menu for managing tools.
 
 ## Supported Tools
 
@@ -36,7 +35,8 @@ The eSim Automated Tool Manager provides a centralized interface to detect insta
 - Windows 11
 - Windows Package Manager (WinGet)
 - JSON
-- Python unittest framework
+- Python `subprocess` and `shutil` modules
+- Python `unittest` framework
 
 ## Project Structure
 
@@ -54,9 +54,14 @@ eSim-Tool-Manager/
 ├── config/
 │   └── tools.json
 │
+├── docs/
+│   ├── design_document.md
+│   └── testing.md
+│
 ├── tests/
 │   ├── test_version_checker.py
-│   └── test_installer.py
+│   ├── test_installer.py
+│   └── test_updater.py
 │
 ├── main.py
 ├── README.md
@@ -74,19 +79,17 @@ eSim-Tool-Manager/
 ### 1. Clone the repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/bidishagarai5656-dotcom/eSim-Tool-Manager.git
 cd eSim-Tool-Manager
 ```
 
 ### 2. Create a virtual environment
 
-```bash
+```powershell
 python -m venv .venv
 ```
 
 ### 3. Activate the virtual environment
-
-PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -94,7 +97,7 @@ PowerShell:
 
 ### 4. Run the application
 
-```bash
+```powershell
 python main.py
 ```
 
@@ -112,50 +115,11 @@ The application provides the following options:
 
 Execute the following command from the project root:
 
-```bash
+```powershell
 python -m unittest discover -s tests -v
 ```
 
-The project includes unit tests for:
+The project currently includes eight unit tests covering:
 
-- Tool detection when an executable is unavailable.
-- Successful version detection.
-- Installation cancellation.
-- Successful installation and verification.
-
-## Implementation Details
-
-The application is organized into independent Python modules:
-
-- `tool_registry.py`: Loads tool information from the JSON configuration.
-- `version_checker.py`: Detects executables and retrieves their versions.
-- `installer.py`: Handles supported software installations through WinGet.
-- `updater.py`: Checks for available updates and performs upgrades.
-- `dependency_checker.py`: Checks and reports the status of configured dependencies.
-- `main.py`: Provides the command-line interface.
-
-## Current Testing Status
-
-The application has been tested on Windows 11.
-
-Configured dependencies successfully detected during testing:
-
-- Git 2.53.0
-- Python 3.11.9
-- KiCad 10.0.8
-- Ngspice 47
-- GHDL 6.0.0
-
-Four unit tests have passed successfully.
-
-## Future Improvements
-
-- Cross-platform support for Linux and macOS.
-- Automated installation support for additional dependencies.
-- Improved logging and error reporting.
-- Configuration management for installation paths.
-- Additional unit and integration tests.
-
-## Author
-
-Developed as part of the FOSSEE eSim Winter Internship 2026 project.
+- Executable detection when a tool is unavailable.
+- Successful version detection
