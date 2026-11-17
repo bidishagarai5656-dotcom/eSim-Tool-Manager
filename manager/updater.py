@@ -1,13 +1,27 @@
 
 import shutil
 import subprocess
-from unittest import result
+
+from manager.version_checker import check_tool_version
+
+
+def package_exists_in_output(output, package_id):
+    """Check whether the exact package ID appears in WinGet output."""
+
+    for line in output.splitlines():
+        fields = line.split()
+
+        if any(
+            field.strip().casefold() == package_id.casefold()
+            for field in fields
+        ):
+            return True
+
+    return False
 
 
 def check_for_update(tool):
-    """
-    Check whether a newer version is available through WinGet.
-    """
+    """Safely check whether a WinGet package has an available update."""
 
     package_id = tool.get("package_id")
 
@@ -17,11 +31,16 @@ def check_for_update(tool):
             "message": "No package ID configured."
         }
 
+    if shutil.which("winget") is None:
+        return {
+            "available": False,
+            "message": "WinGet is not available."
+        }
+
     try:
-        result = subprocess.run(
+        installed = subprocess.run(
             [
-                "winget",
-                "upgrade",
+                "winget", "list",
                 "--id", package_id,
                 "--exact"
             ],
@@ -30,34 +49,56 @@ def check_for_update(tool):
             timeout=60
         )
 
-        output = result.stdout + result.stderr
+        installed_output = installed.stdout + "\n" + installed.stderr
 
-        if "No available upgrade found" in output or "No newer package versions" in output:
-             return {
-                 "available": False,
-                 "message": "Tool is already up to date."
+        if installed.returncode != 0:
+            return {
+                "available": False,
+                "message": "WinGet could not check the installed package."
             }
 
-        if "No applicable upgrade found" in output:
+        if not package_exists_in_output(installed_output, package_id):
             return {
-                 "available": False,
-                 "message": "Tool is already up to date."
-           }
+                "available": False,
+                "message": (
+                    "WinGet does not recognise this installed package. "
+                    "Automatic update checking is unavailable."
+                )
+            }
 
-        if result.returncode == 0:
-           return {
+        update_check = subprocess.run(
+            [
+                "winget", "list",
+                "--id", package_id,
+                "--exact",
+                "--upgrade-available"
+            ],
+            capture_output=True,
+            text=True,
+            timeout=60
+        )
+
+        update_output = update_check.stdout + "\n" + update_check.stderr
+
+        if update_check.returncode != 0:
+            return {
+                "available": False,
+                "message": "WinGet update check failed."
+            }
+
+        if package_exists_in_output(update_output, package_id):
+            return {
                 "available": True,
-                "message": "Update available. Please review WinGet output."
-      }
+                "message": "An update is available."
+            }
 
         return {
-    "available": False,
-    "message": (
-        f"WinGet update check failed.\n"
-        f"Exit code: {result.returncode}\n"
-        f"Details: {(result.stderr or result.stdout).strip()}"
-    )
-}
+            "available": False,
+            "message": (
+                "WinGet recognises the installed package, "
+                "but no update is currently available."
+            )
+        }
 
     except (subprocess.TimeoutExpired, OSError) as error:
         return {
@@ -65,10 +106,9 @@ def check_for_update(tool):
             "message": f"Update check failed: {error}"
         }
 
+
 def update_tool(tool):
-    """
-    Upgrade an installed software tool using WinGet.
-    """
+    """Upgrade a software tool after user confirmation."""
 
     package_manager = tool.get("package_manager")
     package_id = tool.get("package_id")
@@ -87,6 +127,7 @@ def update_tool(tool):
 
     print(f"\nTool: {tool['name']}")
     print(f"Package ID: {package_id}")
+
     update_status = check_for_update(tool)
 
     print("\nUpdate Status:", update_status["message"])
@@ -96,7 +137,10 @@ def update_tool(tool):
             "success": False,
             "message": update_status["message"]
         }
-    confirmation = input("Do you want to check and install updates? (y/n): ")
+
+    confirmation = input(
+        "Do you want to install this update? (y/n): "
+    )
 
     if confirmation.strip().lower() != "y":
         return {
@@ -116,15 +160,38 @@ def update_tool(tool):
     try:
         result = subprocess.run(command, timeout=1800)
 
-        if result.returncode == 0:
+        if result.returncode != 0:
+            return {
+                "success": False,
+                "message": (
+                    f"Update failed (exit code {result.returncode})."
+                )
+            }
+
+        print("\nUpdate command completed.")
+        print("Verifying installation...")
+
+        check = check_tool_version(
+            tool["executable"],
+            tool["version_args"],
+            tool.get("path")
+        )
+
+        if check["found"] and check["version_checked"]:
             return {
                 "success": True,
-                "message": f"{tool['name']} update process completed."
+                "message": (
+                    f"{tool['name']} update process completed. "
+                    f"Verified version: {check['version']}"
+                )
             }
 
         return {
             "success": False,
-            "message": f"Update failed (exit code {result.returncode})."
+            "message": (
+                "WinGet completed the update command, "
+                "but executable verification failed."
+            )
         }
 
     except subprocess.TimeoutExpired:
