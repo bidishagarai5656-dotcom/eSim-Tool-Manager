@@ -17,24 +17,23 @@ The application was developed and tested in the following environment:
 | Code Editor | Visual Studio Code |
 | Testing Framework | Python unittest |
 
+The application also includes support for Debian/Ubuntu-based Linux distributions using APT. Linux functionality has been tested using mocked commands on Windows.
+
 ## 2. Unit Testing
 
 The project uses Python's built-in `unittest` framework to test individual application components.
 
 The test files are located in the `tests` directory.
 
-### 2.1 Test Cases
+### 2.1 Test Coverage
 
-| Test Case | Module | Expected Result |
-|---|---|---|
-| test_tool_not_found | Version Checker | Reports executable as not found |
-| test_version_detected | Version Checker | Retrieves the correct version |
-| test_install_cancelled | Installer | Cancels installation when the user selects No |
-| test_install_success | Installer | Reports successful installation and verification |
-| test_no_update_available | Updater | Reports that no update is available |
-| test_update_available | Updater | Detects an available update |
-| test_package_not_recognised | Updater | Reports when WinGet does not recognise the package |
-| test_update_cancelled | Updater | Cancels the update when the user selects No |
+| Test Module | Test Cases | Testing Areas |
+|---|---:|---|
+| Version Checker | 10 | Executable detection, version retrieval, path expansion and version compatibility |
+| Installer | 4 | WinGet and APT installation handling, success and cancellation |
+| Updater | 7 | WinGet and APT update checking, available updates and cancellation |
+| Action Logger | 2 | Successful and failed action logging |
+| **Total** | **23** | |
 
 ### 2.2 Test Execution
 
@@ -46,38 +45,39 @@ python -m unittest discover -s tests -v
 
 ### 2.3 Test Results
 
-The latest test execution produced the following results:
+The latest verified test execution produced the following results:
 
 | Test Module | Total Tests | Passed |
 |---|---:|---:|
-| Version Checker | 2 | 2 |
-| Installer | 2 | 2 |
-| Updater | 4 | 4 |
-| **Total** | **8** | **8** |
+| Version Checker | 10 | 10 |
+| Installer | 4 | 4 |
+| Updater | 7 | 7 |
+| Action Logger | 2 | 2 |
+| **Total** | **23** | **23** |
 
-**Total test cases:** 8
+**Total test cases:** 23
 
-**Passed:** 8
+**Passed:** 23
 
 **Failed:** 0
 
-**Execution status:** All eight unit tests passed successfully.
+**Execution status:** All 23 unit tests passed successfully.
 
-The installer and updater unit tests use mocking to simulate external commands and user input. Therefore, these tests do not perform actual software installations or upgrades.
+The installer and updater unit tests use mocking to simulate external package-manager commands and user input. Therefore, these tests do not perform actual software installations or upgrades.
 
 ## 3. Dependency Verification Testing
 
-The dependency checker was tested using the configured software tools.
+The dependency checker was manually tested using the configured software tools on Windows 11.
 
 ### 3.1 Configured Dependencies
 
 | Tool | Detected Version | Status |
 |---|---|---|
-| Git | 2.53.0.windows.1 | Installed |
-| Python | 3.11.9 | Installed |
-| KiCad | 10.0.8 | Installed |
-| Ngspice | 47 | Installed |
-| GHDL | 6.0.0 | Installed |
+| Git | 2.53.0.windows.1 | Installed and compatible |
+| Python | 3.11.9 | Installed and compatible |
+| KiCad | 10.0.8 | Installed and compatible |
+| Ngspice | 47 | Installed and compatible |
+| GHDL | 6.0.0 | Installed and compatible |
 
 ### 3.2 Dependency Verification Procedure
 
@@ -85,11 +85,12 @@ The dependency checker was tested using the configured software tools.
 2. Select option 4 (Check dependencies).
 3. The application checks each configured executable.
 4. The version checker retrieves the available version information.
-5. The dependency checker generates a status report.
+5. The dependency checker validates the versions against configured requirements.
+6. The application generates a dependency status report.
 
 ### 3.3 Observed Result
 
-All five configured dependencies were successfully detected, and their versions were retrieved.
+All five configured dependencies were successfully detected, and their versions satisfied the configured minimum version requirements.
 
 The application displayed:
 
@@ -99,28 +100,24 @@ All configured dependencies are installed and verified.
 
 ## 4. Installation Testing
 
-The installation module was tested using Windows Package Manager (WinGet).
+The installation module was tested using unit tests with mocked external package-manager commands.
 
-### Installation Procedure
+The tests cover:
 
-1. Start the application.
-2. Select option 2 (Install a tool).
-3. Select a supported tool.
-4. Confirm the installation request.
-5. The application executes the WinGet installation command.
-6. The version checker verifies the installation.
+- WinGet installation handling.
+- APT installation handling.
+- Successful installation responses.
+- Installation cancellation.
 
-KiCad was successfully installed using WinGet, and its installed version, 10.0.8, was verified.
+The installation process includes package-manager availability checks, user confirmation, command execution and post-installation verification.
 
-GHDL was also installed through WinGet, and its executable was detected using the configured installation path.
-
-**Note:** Unit tests for successful installation use mocked external commands. Actual installation and executable detection were separately verified on the development system.
+**Testing limitation:** The unit tests simulate installation operations. They do not install software on the actual system. The five configured tools were manually detected on the Windows development system, but this does not establish that fresh installations were performed by the prototype.
 
 ## 5. Update Testing
 
-The update module was tested using WinGet's package-listing and upgrade-checking functionality.
+The update module was tested using unit tests and manual verification on Windows.
 
-The application checks whether WinGet recognises the installed package before checking for available upgrades.
+The application checks whether the package manager recognises the installed package before checking for available upgrades.
 
 The update operation requires user confirmation before executing the upgrade command.
 
@@ -128,14 +125,44 @@ The update operation requires user confirmation before executing the upgrade com
 
 | Tool | WinGet Recognition | Update Status |
 |---|---|---|
-| KiCad | Recognised | No update currently available |
-| GHDL | Recognised | No update currently available |
+| KiCad | Recognised | No update available |
+| GHDL | Recognised | No update available |
 
 Both tools were successfully recognised by WinGet during manual testing.
 
-The application correctly reported that no updates were currently available and did not execute an unnecessary upgrade operation.
+The application correctly reported that no updates were available and did not execute an unnecessary upgrade operation.
 
-## 6. Error Handling Tests
+### 5.2 Automated Update Testing
+
+Unit tests cover:
+
+- WinGet package recognition.
+- WinGet update availability.
+- APT update availability checks.
+- No-update scenarios.
+- Update cancellation.
+- Package recognition and package-manager handling.
+
+External package-manager commands are mocked during unit testing. No actual software upgrades were performed as part of these tests.
+
+## 6. Action Logging Testing
+
+The action logging module was tested using two unit tests.
+
+The tests verify that:
+
+- Successful installation or update actions are recorded.
+- Failed installation or update actions are recorded.
+
+The application automatically generates the log file at:
+
+```text
+logs/actions.log
+```
+
+The log records the timestamp, action, tool name, status and additional details.
+
+## 7. Error Handling Tests
 
 The application incorporates handling for common error conditions:
 
@@ -143,41 +170,100 @@ The application incorporates handling for common error conditions:
 - Version command failure.
 - Invalid user selection.
 - Installation cancellation.
-- Missing WinGet.
-- Unsupported installation method.
-- Installation timeout.
+- Update cancellation.
+- Missing package manager.
+- Unsupported operating systems.
+- Unsupported installation methods.
 - Invalid JSON configuration.
-- Package not recognised by WinGet.
-- Update command failure.
+- Package not recognised during update checking.
+- Package-manager command failures.
+- Command execution timeouts during version checking.
+- Invalid version requirements.
+- Failed version verification.
 
-The unit tests specifically verify missing executable detection, installation cancellation, package recognition and update cancellation.
+The unit tests specifically verify several of these conditions, including missing executable detection, installation cancellation, package recognition and update cancellation.
 
-## 7. Execution Instructions
+## 8. Platform Testing Status
+
+### 8.1 Windows
+
+The application was manually executed on Windows 11.
+
+The following operations were verified:
+
+- Installed tool detection.
+- Version retrieval.
+- Version compatibility checking.
+- Dependency verification.
+- WinGet package recognition.
+- Update availability checking for KiCad and GHDL.
+
+### 8.2 Linux
+
+The application includes platform-specific configuration and APT-based installation and update functionality for Debian/Ubuntu-based Linux distributions.
+
+Linux-related functionality was tested using mocked package-manager commands on Windows.
+
+**Actual execution on a Debian/Ubuntu-based Linux system has not yet been performed.**
+
+## 9. Additional Validation
+
+Apart from unit testing, the following validations were completed:
+
+| Validation | Result |
+|---|---|
+| Python syntax compilation | Passed |
+| JSON configuration validation | Passed |
+| Git ignored-file verification | Passed |
+
+The syntax compilation command was:
+
+```powershell
+python -m compileall -q main.py manager tests
+```
+
+The JSON configuration was validated using:
+
+```powershell
+python -m json.tool config/tools.json
+```
+
+## 10. Execution Instructions
 
 ### Step 1: Activate the virtual environment
+
+**Windows PowerShell:**
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
+**Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
 ### Step 2: Run the application
 
-```powershell
+```bash
 python main.py
 ```
 
 ### Step 3: Run unit tests
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 ```
 
-## 8. Conclusion
+## 11. Conclusion
 
-The testing process demonstrates that the eSim Automated Tool Manager can detect configured dependencies, retrieve software versions, perform supported installation operations, check for available updates and generate dependency verification reports.
+The testing process demonstrates that the eSim Automated Tool Manager can detect configured dependencies, retrieve software versions, validate version compatibility, check for available updates and generate dependency verification reports.
 
-All eight implemented unit tests passed successfully.
+The prototype also includes package-manager-based installation and update functionality, platform-specific configuration and persistent action logging.
 
-The prototype was also manually tested with five configured software dependencies and the update-checking functionality for KiCad and GHDL on Windows 11.
+All 23 implemented unit tests passed successfully. Manual testing was completed on Windows 11, including dependency verification and update checking for KiCad and GHDL.
+
+Linux functionality has been tested using mocked commands, with actual Linux environment testing remaining as a future validation step.
 
 The testing results demonstrate the functionality of the current prototype and provide a foundation for further development and integration.
