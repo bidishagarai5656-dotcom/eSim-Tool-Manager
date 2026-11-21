@@ -1,3 +1,4 @@
+
 # Python virtual environment
 .venv/
 venv/
@@ -15,3 +16,6 @@ __pycache__/
 
 # Test cache
 .pytest_cache/
+
+# Application logs
+logs/

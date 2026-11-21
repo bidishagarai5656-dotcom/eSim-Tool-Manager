@@ -1,43 +1,102 @@
 
-
 {
     "tools": [
         {
             "name": "Git",
-            "executable": "git",
-            "version_args": ["--version"],
-            "category": "Development"
+            "category": "Development",
+            "platforms": {
+                "windows": {
+                    "executable": "git",
+                    "version_args": ["--version"],
+                    "minimum_version": "2.0.0"
+                },
+                "linux": {
+                    "executable": "git",
+                    "version_args": ["--version"],
+                    "package_manager": "apt",
+                    "package_id": "git",
+                    "minimum_version": "2.0.0"
+                }
+            }
         },
         {
             "name": "Python",
-            "executable": "python",
-            "version_args": ["--version"],
-            "category": "Development"
+            "category": "Development",
+            "platforms": {
+                "windows": {
+                    "executable": "python",
+                    "version_args": ["--version"],
+                    "minimum_version": "3.10.0"
+                },
+                "linux": {
+                    "executable": "python3",
+                    "version_args": ["--version"],
+                    "package_manager": "apt",
+                    "package_id": "python3",
+                    "minimum_version": "3.10.0"
+                }
+            }
         },
         {
             "name": "KiCad",
-            "executable": "kicad-cli",
-            "path": "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/kicad-cli.exe",
-            "version_args": ["version"],
             "category": "Circuit Design",
-            "package_manager": "winget",
-            "package_id": "KiCad.KiCad"
+            "platforms": {
+                "windows": {
+                    "executable": "kicad-cli",
+                    "path": "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/kicad-cli.exe",
+                    "version_args": ["version"],
+                    "package_manager": "winget",
+                    "package_id": "KiCad.KiCad",
+                    "minimum_version": "7.0.0"
+                },
+                "linux": {
+                    "executable": "kicad-cli",
+                    "version_args": ["version"],
+                    "package_manager": "apt",
+                    "package_id": "kicad",
+                    "minimum_version": "7.0.0"
+                }
+            }
         },
-        {  
+        {
             "name": "Ngspice",
-            "executable": "ngspice_con",
-            "path": "C:/Tools/Ngspice47/Spice64/bin/ngspice_con.exe",
-            "version_args": ["-v"],
-            "category": "Circuit Simulation"
+            "category": "Circuit Simulation",
+            "platforms": {
+                "windows": {
+                    "executable": "ngspice_con",
+                    "path": "C:/Tools/Ngspice47/Spice64/bin/ngspice_con.exe",
+                    "version_args": ["-v"],
+                    "minimum_version": "40.0"
+                },
+                "linux": {
+                    "executable": "ngspice",
+                    "version_args": ["-v"],
+                    "package_manager": "apt",
+                    "package_id": "ngspice",
+                    "minimum_version": "40.0"
+                }
+            }
         },
         {
             "name": "GHDL",
-            "executable": "ghdl",
-            "path": "%LOCALAPPDATA%/Microsoft/WinGet/Packages/ghdl.ghdl.ucrt64.mcode_Microsoft.Winget.Source_8wekyb3d8bbwe/bin/ghdl.exe",
-            "version_args": ["--version"],
             "category": "Digital Simulation",
-            "package_manager": "winget",
-            "package_id": "ghdl.ghdl.ucrt64.mcode"
+            "platforms": {
+                "windows": {
+                    "executable": "ghdl",
+                    "path": "%LOCALAPPDATA%/Microsoft/WinGet/Packages/ghdl.ghdl.ucrt64.mcode_Microsoft.Winget.Source_8wekyb3d8bbwe/bin/ghdl.exe",
+                    "version_args": ["--version"],
+                    "package_manager": "winget",
+                    "package_id": "ghdl.ghdl.ucrt64.mcode",
+                    "minimum_version": "3.0.0"
+                },
+                "linux": {
+                    "executable": "ghdl",
+                    "version_args": ["--version"],
+                    "package_manager": "apt",
+                    "package_id": "ghdl",
+                    "minimum_version": "3.0.0"
+                }
+            }
         }
     ]
 }

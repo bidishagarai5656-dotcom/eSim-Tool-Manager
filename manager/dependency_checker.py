@@ -1,11 +1,14 @@
 
-
-from manager.version_checker import check_tool_version
+from manager.version_checker import (
+    check_tool_version,
+    is_version_compatible
+)
 
 
 def check_dependencies(tools):
     """
-    Check the installation status of all configured dependencies.
+    Check installation status and version requirements
+    of all configured dependencies.
     """
 
     results = []
@@ -18,16 +21,36 @@ def check_dependencies(tools):
         )
 
         if status["found"] and status["version_checked"]:
-            state = "Installed"
+
+            try:
+                version_valid = is_version_compatible(
+                    status["version"],
+                    tool.get("minimum_version"),
+                    tool.get("maximum_version")
+                )
+
+                if version_valid:
+                    state = "Installed"
+                else:
+                    state = "Version requirement not met"
+
+            except ValueError:
+                version_valid = False
+                state = "Invalid version requirement"
+
         elif status["found"]:
+            version_valid = False
             state = "Version check failed"
+
         else:
+            version_valid = False
             state = "Missing"
 
         results.append({
             "name": tool["name"],
             "status": state,
-            "version": status["version"]
+            "version": status["version"],
+            "version_valid": version_valid
         })
 
     return results
@@ -48,15 +71,23 @@ def display_dependencies(results):
         print("-" * 40)
 
     missing = [
-        dependency["name"]
-        for dependency in results
-        if dependency["status"] == "Missing"
+        item["name"] for item in results
+        if item["status"] == "Missing"
     ]
 
     failed = [
-        dependency["name"]
-        for dependency in results
-        if dependency["status"] == "Version check failed"
+        item["name"] for item in results
+        if item["status"] == "Version check failed"
+    ]
+
+    incompatible = [
+        item["name"] for item in results
+        if item["status"] == "Version requirement not met"
+    ]
+
+    invalid = [
+        item["name"] for item in results
+        if item["status"] == "Invalid version requirement"
     ]
 
     if missing:
@@ -65,5 +96,11 @@ def display_dependencies(results):
     if failed:
         print("\nVersion check failed:", ", ".join(failed))
 
-    if not missing and not failed:
+    if incompatible:
+        print("\nVersion requirements not met:", ", ".join(incompatible))
+
+    if invalid:
+        print("\nInvalid version requirements:", ", ".join(invalid))
+
+    if not (missing or failed or incompatible or invalid):
         print("\nAll configured dependencies are installed and verified.")
